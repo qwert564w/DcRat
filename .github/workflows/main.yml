@@ -33,7 +33,6 @@ jobs:
           Get-ChildItem $r40, $r461 | Select-Object -First 6 Name
 
       - name: Restore
-        continue-on-error: true
         run: nuget restore DcRat.sln
 
       - name: Build server
