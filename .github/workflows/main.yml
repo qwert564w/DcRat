@@ -20,15 +20,27 @@ jobs:
       - name: Setup NuGet
         uses: nuget/setup-nuget@v2
 
+      - name: Fetch .NET Framework reference assemblies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          nuget install Microsoft.NETFramework.ReferenceAssemblies.net40 -Version 1.0.3 -OutputDirectory "$PWD\refasm" -NonInteractive -Verbosity quiet
+          nuget install Microsoft.NETFramework.ReferenceAssemblies.net461 -Version 1.0.3 -OutputDirectory "$PWD\refasm" -NonInteractive -Verbosity quiet
+          $r40  = Join-Path $PWD 'refasm\Microsoft.NETFramework.ReferenceAssemblies.net40.1.0.3\build\.NETFramework\v4.0'
+          $r461 = Join-Path $PWD 'refasm\Microsoft.NETFramework.ReferenceAssemblies.net461.1.0.3\build\.NETFramework\v4.6.1'
+          "REF40=$r40"   | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "REF461=$r461" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Get-ChildItem $r40, $r461 | Select-Object -First 6 Name
+
       - name: Restore
         continue-on-error: true
         run: nuget restore DcRat.sln
 
       - name: Build server
-        run: msbuild Server\Server.csproj -nologo -v:m -p:Configuration=Debug -p:Platform=AnyCPU
+        run: msbuild Server\Server.csproj -nologo -v:m -p:Configuration=Debug -p:Platform=AnyCPU -p:FrameworkPathOverride="$env:REF461"
 
       - name: Build client
-        run: msbuild Client\Client.csproj -nologo -v:m -p:Configuration=Debug -p:Platform=AnyCPU
+        run: msbuild Client\Client.csproj -nologo -v:m -p:Configuration=Debug -p:Platform=AnyCPU -p:FrameworkPathOverride="$env:REF40"
 
       - name: Pack
         shell: pwsh
